@@ -8,6 +8,8 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -24,6 +26,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.tileentities.machines.multi.MTELargeCombustionEngine;
 import gtnh_additional_crafts.Config;
 import gtnh_additional_crafts.fluid.ModFluids;
@@ -67,68 +70,88 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
         int normalNominalOutput = super.getNominalOutput();
         int overclockNominalOutput = Config.lceOverclockNominalOutput;
         long dinitrogenConsumptionPerSecond = (long) Config.lceDinitrogenTetroxideConsumptionPerTick * 20L;
+        long cryonitroxConsumptionPerSecond = (long) Config.lceCryonitroxConsumptionPerTick * 20L;
+
         long normalOutput = calculateOutput(normalNominalOutput, Config.lceDefaultMaxEfficiency);
         long oxygenBoostedOutput = calculateOutput(normalNominalOutput, Config.lceOxygenBoostedMaxEfficiency);
         long dinitrogenOutput = calculateOutput(normalNominalOutput, Config.lceDinitrogenTetroxideBoostedMaxEfficiency);
         long cryonitroxOutput = calculateOutput(normalNominalOutput, Config.lceCryonitroxBoostedMaxEfficiency);
-        long overclockDinitrogenOutput = calculateOutput(
-            overclockNominalOutput,
-            Config.lceDinitrogenTetroxideBoostedMaxEfficiency);
-        long overclockCryonitroxOutput = calculateOutput(
-            overclockNominalOutput,
-            Config.lceCryonitroxBoostedMaxEfficiency);
-        long cryonitroxConsumptionPerSecond = (long) Config.lceCryonitroxConsumptionPerTick * 20L;
+
+        int ocDenom = Math.max(1, Config.lceOverclockEfficiencyDenominator);
+        int ocNormalEff = Math.max(0, Config.lceDefaultMaxEfficiency * Config.lceOverclockEfficiencyNumerator / ocDenom);
+        int ocDinitrogenEff = Math
+            .max(0, Config.lceDinitrogenTetroxideBoostedMaxEfficiency * Config.lceOverclockEfficiencyNumerator / ocDenom);
+        int ocCryonitroxEff = Math
+            .max(0, Config.lceCryonitroxBoostedMaxEfficiency * Config.lceOverclockEfficiencyNumerator / ocDenom);
+
+        long overclockNormalOutput = calculateOutput(overclockNominalOutput, ocNormalEff);
+        long overclockDinitrogenOutput = calculateOutput(overclockNominalOutput, ocDinitrogenEff);
+        long overclockCryonitroxOutput = calculateOutput(overclockNominalOutput, ocCryonitroxEff);
+
+        String lubricantAmount = TooltipHelper.fluidText(1000L);
+        String oxygenRate = TooltipHelper.fluidRateText(40L);
+        String dinitrogenRate = TooltipHelper.fluidRateText(dinitrogenConsumptionPerSecond);
+        String cryonitroxRate = TooltipHelper.fluidRateText(cryonitroxConsumptionPerSecond);
 
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Combustion Generator, LCE")
-            .addInfo("Supply Diesel Fuels and 1000L of Lubricant per hour to run")
+        tt.addMachineType(StatCollector.translateToLocal("gt.multiblock.DieselEngine.machine_type"))
+            .addInfo(StatCollector.translateToLocalFormatted("gt.multiblock.DieselEngine.desc1", lubricantAmount))
             .addInfo(
-                "Supply 40L/s Oxygen or " + String.format("%,d", dinitrogenConsumptionPerSecond)
-                    + "L/s Dinitrogen Tetroxide to boost output (optional)")
+                "Supply " + oxygenRate
+                    + " of Oxygen, "
+                    + dinitrogenRate
+                    + " of Dinitrogen Tetroxide (N\u2082O\u2084), or "
+                    + cryonitroxRate
+                    + " of Cryonitrox Oxidizer to boost output (optional)")
             .addInfo(
-                "Default: Produces " + String.format("%,d", normalOutput)
-                    + "EU/t at "
-                    + (Config.lceDefaultMaxEfficiency / 100)
-                    + "% fuel efficiency")
+                StatCollector.translateToLocalFormatted(
+                    "gt.multiblock.DieselEngine.default_output",
+                    TooltipHelper.euRateText(normalOutput),
+                    TooltipHelper.effText(Config.lceDefaultMaxEfficiency / 10000.0f)))
             .addInfo(
-                "Boosted: Produces " + String.format("%,d", oxygenBoostedOutput)
-                    + "EU/t at "
-                    + (Config.lceOxygenBoostedMaxEfficiency / 100)
-                    + "% fuel efficiency")
+                "Oxygen Boost: Produces " + TooltipHelper.euRateText(oxygenBoostedOutput)
+                    + " at "
+                    + TooltipHelper.effText(Config.lceOxygenBoostedMaxEfficiency / 10000.0f)
+                    + " fuel efficiency")
             .addInfo(
-                "N2O4 boost can reach " + (Config.lceDinitrogenTetroxideBoostedMaxEfficiency / 100)
-                    + "% max efficiency (up to "
-                    + String.format("%,d", dinitrogenOutput)
-                    + "EU/t)")
+                "N\u2082O\u2084 Boost: Produces " + TooltipHelper.euRateText(dinitrogenOutput)
+                    + " at "
+                    + TooltipHelper.effText(Config.lceDinitrogenTetroxideBoostedMaxEfficiency / 10000.0f)
+                    + " fuel efficiency")
             .addInfo(
-                "Cryonitrox boost uses " + String.format("%,d", cryonitroxConsumptionPerSecond)
-                    + "L/s and reaches "
-                    + (Config.lceCryonitroxBoostedMaxEfficiency / 100)
-                    + "% max efficiency (up to "
-                    + String.format("%,d", cryonitroxOutput)
-                    + "EU/t)")
-            .addInfo("Screwdriver right-click toggles overclock mode (2x output, lower fuel efficiency)")
+                "Cryonitrox Boost: Produces " + TooltipHelper.euRateText(cryonitroxOutput)
+                    + " at "
+                    + TooltipHelper.effText(Config.lceCryonitroxBoostedMaxEfficiency / 10000.0f)
+                    + " fuel efficiency")
             .addInfo(
-                "Overclock nominal output: " + String.format("%,d", overclockNominalOutput)
-                    + "EU/t (up to "
-                    + String.format("%,d", overclockCryonitroxOutput)
-                    + "EU/t with Cryonitrox, "
-                    + String.format("%,d", overclockDinitrogenOutput)
-                    + "EU/t with N2O4)")
-            .addInfo("Supports standard and 16A dynamo hatches")
+                "Screwdriver right-click toggles Overclock Mode (" + TooltipHelper.speedText("2x")
+                    + " output: "
+                    + TooltipHelper.euRateText(overclockNormalOutput)
+                    + " default, "
+                    + TooltipHelper.euRateText(overclockDinitrogenOutput)
+                    + " N\u2082O\u2084, "
+                    + TooltipHelper.euRateText(overclockCryonitroxOutput)
+                    + " Cryonitrox)")
+            .addInfo(
+                "Supports standard and "
+                    + TooltipHelper.coloredText("16A / Exotic", EnumChatFormatting.GOLD)
+                    + " Dynamo Hatches")
+            .addInfo(StatCollector.translateToLocal("gt.multiblock.DieselEngine.intake_warning"))
             .addPollutionAmount(getPollutionPerSecond((ItemStack) null))
-            .beginStructureBlock(3, 3, 4, false)
-            .addController("Front center")
-            .addCasingInfoRange("Stable Titanium Machine Casing", 16, 22, false)
-            .addOtherStructurePart("Titanium Gear Box Machine Casing", "Inner 2 blocks")
-            .addOtherStructurePart("Engine Intake Machine Casing", "8x, ring around controller")
-            .addStructureInfo("Engine Intake Casings must not be obstructed in front (only air blocks)")
-            .addDynamoHatch("Back center", 2)
-            .addMaintenanceHatch("One of the casings next to a Gear Box", 1)
-            .addMufflerHatch("Top middle back, above the rear Gear Box", 1)
-            .addInputHatch("Diesel Fuel, next to a Gear Box", 1)
-            .addInputHatch("Lubricant, next to a Gear Box", 1)
-            .addInputHatch("Oxygen, Cryonitrox, or Dinitrogen Tetroxide, optional, next to a Gear Box", 1)
+            .beginStructureBlock(8, 3, 3, false)
+            .addController("Front left, 2nd layer")
+            .addCasing("21", "PTFE Frame Box", false)
+            .addCasing("19", "Chemically Inert Machine Casing", false)
+            .addCasing("10-15", StatCollector.translateToLocal("gt.blockcasings4.2.name"), false)
+            .addCasing("8", StatCollector.translateToLocal("gt.blockcasings4.13.name"), false)
+            .addCasing("4", StatCollector.translateToLocal("gt.blockcasings2.4.name"), false)
+            .addDynamoHatch("1", "Right center casing (standard or 16A/Exotic)", 3)
+            .addMaintenanceHatch("1", "Any titanium machine casing NOT next to a gearbox", 2)
+            .addMufflerHatch("1", "Any titanium machine casing NOT next to a gearbox", 2)
+            .addInputHatch("1+", "Any titanium machine casing next to a gearbox", 1)
+            .addAir("4x2 area in front of the engine intake casings")
+            .addStructureInfo("")
+            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
         return tt;
     }

@@ -1,12 +1,14 @@
 package gtnh_additional_crafts;
 
 import net.minecraftforge.client.ClientCommandHandler;
+import net.minecraftforge.common.MinecraftForge;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gtnh_additional_crafts.client.FluidTooltipHandler;
 import gtnh_additional_crafts.client.config.ConfigGuiEventHandler;
 import gtnh_additional_crafts.client.config.ConfigHotkeyHandler;
 import gtnh_additional_crafts.client.config.OpenConfigClientCommand;
@@ -36,6 +38,7 @@ public class ClientProxy extends CommonProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(bottomlessPouchHotkeyHandler);
+        MinecraftForge.EVENT_BUS.register(new FluidTooltipHandler());
     }
 
     @Override

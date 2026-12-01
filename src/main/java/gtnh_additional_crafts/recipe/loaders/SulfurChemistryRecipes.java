@@ -26,6 +26,7 @@ public final class SulfurChemistryRecipes {
         registerCarbonDisulfideAlternativeRecipes();
         registerCalciumCyanamideRecipes();
         registerCalciumHypochloriteRecipe();
+        registerCalciumHypochloriteBreakdownRecipes();
     }
 
     public static void registerCarbonDisulfideAlternativeRecipes() {
@@ -119,6 +120,40 @@ public final class SulfurChemistryRecipes {
             .register(
                 "Skipped Calcium Hypochlorite recipe: required item or fluids unavailable.",
                 "Registered LCR recipe: 2x Hydrated Lime Dust + 2000L Chlorine -> 1000L Calcium Hypochlorite + 1000L Water + 3x Calcium Chloride Dust.");
+    }
+
+    public static void registerCalciumHypochloriteBreakdownRecipes() {
+        FluidStack calciumHypochlorite = ModFluids.getCalciumHypochlorite(1000);
+        FluidStack hydrochloricAcid = FluidLookup.getFluidOrGas(Materials.HydrochloricAcid, 2000L);
+        FluidStack chlorine2000 = FluidLookup.getFluidOrGas(Materials.Chlorine, 2000L);
+        FluidStack chlorine1000 = FluidLookup.getFluidOrGas(Materials.Chlorine, 1000L);
+        FluidStack oxygen1000 = FluidLookup.getFluidOrGas(Materials.Oxygen, 1000L);
+        FluidStack water1000 = FluidLookup.getFluidOrGas(Materials.Water, 1000L);
+        ItemStack quicklime = Materials.Quicklime.getDust(1);
+
+        // Acid decomposition: Ca(ClO)2 + 2 HCl -> CaO + 2 Cl + H2O (chlorine regeneration)
+        MachineRecipes.largeChemicalReactor()
+            .itemInputs(GTUtility.getIntegratedCircuit(1))
+            .itemOutputs(quicklime)
+            .fluidInputs(calciumHypochlorite, hydrochloricAcid)
+            .fluidOutputs(chlorine2000, water1000)
+            .duration(8 * GTRecipeBuilder.SECONDS)
+            .eut(30)
+            .register(
+                "Skipped Calcium Hypochlorite acid breakdown recipe: required item or fluids unavailable.",
+                "Registered LCR recipe: IC-1 + 1000L Calcium Hypochlorite + 2000L Hydrochloric Acid -> 2000L Chlorine + 1000L Water + 1x Quicklime Dust.");
+
+        // Direct thermal decomposition: Ca(ClO)2 -> CaO + Cl + O
+        MachineRecipes.largeChemicalReactor()
+            .itemInputs(GTUtility.getIntegratedCircuit(2))
+            .itemOutputs(quicklime)
+            .fluidInputs(calciumHypochlorite)
+            .fluidOutputs(chlorine1000, oxygen1000)
+            .duration(10 * GTRecipeBuilder.SECONDS)
+            .eut(60)
+            .register(
+                "Skipped Calcium Hypochlorite thermal breakdown recipe: required item or fluids unavailable.",
+                "Registered LCR recipe: IC-2 + 1000L Calcium Hypochlorite -> 1000L Chlorine + 1000L Oxygen + 1x Quicklime Dust.");
     }
 
     private static void registerCarbonDisulfideMethaneSulfurRecipe() {

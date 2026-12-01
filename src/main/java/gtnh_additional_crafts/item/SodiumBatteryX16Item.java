@@ -3,6 +3,7 @@ package gtnh_additional_crafts.item;
 import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -15,7 +16,6 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
-import gregtech.api.util.GTUtility;
 import gtnh_additional_crafts.MyMod;
 import ic2.api.item.IElectricItemManager;
 import ic2.api.item.ISpecialElectricItem;
@@ -34,6 +34,20 @@ public class SodiumBatteryX16Item extends Item implements ISpecialElectricItem, 
         setCreativeTab(GregTechAPI.TAB_GREGTECH);
         setMaxStackSize(64);
         setNoRepair();
+    }
+
+    public static ItemStack createChargedStack() {
+        ItemStack charged = new ItemStack(ModItems.SODIUM_BATTERY_X16_IV, 1, 0);
+        setStoredCharge(charged, MAX_CHARGE);
+        return charged;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public void getSubItems(Item item, CreativeTabs tab, List list) {
+        list.add(new ItemStack(item, 1, 0));
+        list.add(createChargedStack());
     }
 
     @Override

@@ -19,7 +19,7 @@ public class Config {
     public static int lceDefaultMaxEfficiency = 10000;
     public static int lceOxygenBoostedMaxEfficiency = 30000;
     public static int lceDinitrogenTetroxideBoostedMaxEfficiency = 40000;
-    public static int lceCryonitroxBoostedMaxEfficiency = 45000;
+    public static int lceCryonitroxBoostedMaxEfficiency = 60000;
     public static int lceOverclockNominalOutput = 5120;
     public static int lceOverclockEfficiencyNumerator = 4;
     public static int lceOverclockEfficiencyDenominator = 5;
@@ -124,7 +124,7 @@ public class Config {
             CATEGORY_LCE,
             "cryonitroxBoostedMaxEfficiency",
             lceCryonitroxBoostedMaxEfficiency,
-            "LCE/ECE max efficiency with Cryonitrox boost. 45000 = 450%.");
+            "LCE/ECE max efficiency with Cryonitrox boost. 60000 = 600%.");
         lceOverclockNominalOutput = getPositiveInt(
             CATEGORY_LCE,
             "overclockNominalOutput",

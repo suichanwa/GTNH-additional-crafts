@@ -1,6 +1,7 @@
 package gtnh_additional_crafts.patches.gregtech;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
 import gregtech.api.enums.Materials;
@@ -8,6 +9,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.tileentities.machines.multi.MTEExtremeCombustionEngine;
 import gtnh_additional_crafts.Config;
 import gtnh_additional_crafts.fluid.ModFluids;
@@ -74,43 +76,57 @@ public class PatchedMTEExtremeDieselEngine extends MTEExtremeCombustionEngine {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        long defaultOutput = calculateOutput(getNominalOutput(), Config.lceDefaultMaxEfficiency);
         long oxygenOutput = calculateOutput(getNominalOutput(), Config.lceOxygenBoostedMaxEfficiency);
         long cryonitroxOutput = calculateOutput(getNominalOutput(), Config.lceCryonitroxBoostedMaxEfficiency);
         long cryonitroxConsumptionPerSecond = (long) Config.lceCryonitroxConsumptionPerTick * 20L;
 
+        String lubricantAmount = TooltipHelper.fluidText(8000L);
+        String oxygenRate = TooltipHelper.fluidRateText(40L);
+        String cryonitroxRate = TooltipHelper.fluidRateText(cryonitroxConsumptionPerSecond);
+
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("Combustion Generator, ECE")
-            .addInfo("Supply high rating fuel and 8000L of Lubricant per hour to run")
-            .addInfo("Supply 40L/s of Liquid Oxygen to boost output (optional)")
+            .addInfo(StatCollector.translateToLocalFormatted("gt.multiblock.DieselEngine.desc1_1", lubricantAmount))
             .addInfo(
-                "Cryonitrox boost uses " + String.format("%,d", cryonitroxConsumptionPerSecond)
-                    + "L/s and reaches "
-                    + (Config.lceCryonitroxBoostedMaxEfficiency / 100)
-                    + "% fuel efficiency")
+                "Supply " + oxygenRate
+                    + " of Liquid Oxygen or "
+                    + cryonitroxRate
+                    + " of Cryonitrox Oxidizer to boost output (optional)")
             .addInfo(
-                "Liquid Oxygen boost: up to " + String.format("%,d", oxygenOutput)
-                    + "EU/t at "
-                    + (Config.lceOxygenBoostedMaxEfficiency / 100)
-                    + "% fuel efficiency")
+                StatCollector.translateToLocalFormatted(
+                    "gt.multiblock.DieselEngine.default_output",
+                    TooltipHelper.euRateText(defaultOutput),
+                    TooltipHelper.effText(Config.lceDefaultMaxEfficiency / 10000.0f)))
             .addInfo(
-                "Cryonitrox boost: up to " + String.format("%,d", cryonitroxOutput)
-                    + "EU/t at "
-                    + (Config.lceCryonitroxBoostedMaxEfficiency / 100)
-                    + "% fuel efficiency")
-            .addInfo("You need to wait for it to reach 300% to output full power")
+                "Liquid Oxygen Boost: Produces " + TooltipHelper.euRateText(oxygenOutput)
+                    + " at "
+                    + TooltipHelper.effText(Config.lceOxygenBoostedMaxEfficiency / 10000.0f)
+                    + " fuel efficiency")
+            .addInfo(
+                "Cryonitrox Boost: Produces " + TooltipHelper.euRateText(cryonitroxOutput)
+                    + " at "
+                    + TooltipHelper.effText(Config.lceCryonitroxBoostedMaxEfficiency / 10000.0f)
+                    + " fuel efficiency")
+            .addInfo(StatCollector.translateToLocal("gt.multiblock.DieselEngine.intake_warning2"))
             .addPollutionAmount(getPollutionPerSecond((ItemStack) null))
-            .beginStructureBlock(3, 3, 4, false)
-            .addController("Front center")
-            .addCasingInfoRange("Robust Tungstensteel Machine Casing", 16, 22, false)
-            .addOtherStructurePart("Titanium Gear Box Machine Casing", "Inner 2 blocks")
-            .addOtherStructurePart("Extreme Engine Intake Machine Casing", "8x, ring around controller")
-            .addStructureInfo("Extreme Engine Intake Casings must not be obstructed in front (only air blocks)")
-            .addDynamoHatch("Back center", 2)
-            .addMaintenanceHatch("One of the casings next to a Gear Box", 1)
-            .addMufflerHatch("Top middle back, above the rear Gear Box", 1)
-            .addInputHatch("HOG, next to a Gear Box", 1)
-            .addInputHatch("Lubricant, next to a Gear Box", 1)
-            .addInputHatch("Liquid Oxygen or Cryonitrox, optional, next to a Gear Box", 1)
+            .beginStructureBlock(10, 5, 5, false)
+            .addController("Front left, 2nd layer")
+            .addCasing("30-33", "Robust Tungstensteel Machine Casing", false)
+            .addCasing("32", "PTFE Frame Box", false)
+            .addCasing("30", "Chemically Inert Machine Casing", false)
+            .addCasing("20", "PTFE Pipe Casing", false)
+            .addCasing("12", "Tungstensteel Firebox Casing", false)
+            .addCasing("12", "Extreme Engine Intake Casing", false)
+            .addCasing("4-7", "Tungstensteel Turbine Casing", false)
+            .addCasing("6", "Steel Gear Box Casing", false)
+            .addDynamoHatch("1", "Right center casing", 3)
+            .addMaintenanceHatch("1", "Any tungstensteel machine casing NOT next to a gearbox", 2)
+            .addMufflerHatch("1", "Any tungstensteel machine casing NOT next to a gearbox", 2)
+            .addInputHatch("1+", "Any tungstensteel machine casing next to a gearbox", 1)
+            .addAir("3x4 area above the extreme engine intake casings")
+            .addStructureInfo("")
+            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
         return tt;
     }

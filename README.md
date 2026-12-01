@@ -52,10 +52,10 @@ Two single-block liquid-fueled steam boilers with custom ModularUI2 GUIs (water/
 | Fluid | ID | State | Primary Use |
 | --- | --- | --- | --- |
 | **Crude Bio-tar** | `bio_tar` | Liquid | Produced from Biomass + Nitrogen in the Industrial Coke Oven; distilled into 3 fraction cuts in a Distillation Tower. |
-| **Cryonitrox Oxidizer** | `cryonitrox_oxidizer` | Liquid (`85 K`) | Mixed from Liquid Oxygen + Liquid Nitrogen; top-tier `450%` oxidizer for patched LCE & ECE. |
+| **Cryonitrox Oxidizer** | `cryonitrox_oxidizer` | Liquid (`85 K`) | Mixed from Liquid Oxygen + Liquid Nitrogen; top-tier `600%` oxidizer for patched LCE & ECE. |
 | **Carbonyl Sulfide** | `carbonyl_sulfide` | Gas | Intermediate for alternative Carbon Disulfide (`CS2`) synthesis. |
 | **Calcium Cyanamide** | `calcium_cyanamide` | Liquid | Frank-Caro EBF intermediate hydrolyzed into Ammonia + Calcite. |
-| **Calcium Hypochlorite** | `calcium_hypochlorite` | Liquid | Bleaching powder product from Hydrated Lime + Chlorine. |
+| **Calcium Hypochlorite** | `calcium_hypochlorite` | Liquid | Bleaching powder product from Hydrated Lime + Chlorine; breaks down in LCR into Chlorine, Oxygen/Water, and Quicklime. |
 
 ---
 
@@ -63,14 +63,14 @@ Two single-block liquid-fueled steam boilers with custom ModularUI2 GUIs (water/
 
 ### Large Combustion Engine (LCE)
 - **Additional Oxidizers** *(priority: Cryonitrox → Oxygen → Dinitrogen Tetroxide)*:
-  - **Cryonitrox Oxidizer**: `40 L/s` (`2 mB/t`) → up to **`450%`** max efficiency.
+  - **Cryonitrox Oxidizer**: `40 L/s` (`2 mB/t`) → up to **`600%`** max efficiency.
   - **Dinitrogen Tetroxide (`N2O4`)**: `20 L/s` (`1 mB/t`) → up to **`400%`** max efficiency.
   - **Oxygen**: `40 L/s` → up to **`300%`** max efficiency.
 - **Screwdriver Overclock Mode**: Right-click controller with a screwdriver to toggle overclock mode (default `5,120 EU/t` nominal output with a `4/5` = `80%` efficiency penalty, all configurable).
 - **Multi-Amp Dynamo & Expanded Structure**: Supports standard and exotic/multi-amp dynamos (e.g., `16A`), using an expanded `8×3×4` multiblock structure with Titanium Gearboxes, Engine Intakes, Chemically Inert Casings, and PTFE Frames.
 
 ### Extreme Combustion Engine (ECE)
-- Supports **Cryonitrox Oxidizer** (`40 L/s`) for up to **`450%`** max efficiency alongside standard Liquid Oxygen (`300%`).
+- Supports **Cryonitrox Oxidizer** (`40 L/s`) for up to **`600%`** max efficiency alongside standard Liquid Oxygen (`300%`).
 
 ### Large Semifluid Burner (LSB)
 - **Titanium Gearbox Upgrade**: Replace the 2 Steel Gearboxes with 2 Titanium Gearboxes (no mixing) for a **`1.5x`** nominal output multiplier (`3/2`, configurable).
@@ -190,6 +190,8 @@ Integrates with the GTNH **Thaumic Boots** fork and **Tainted Magic** to provide
   - **LCR**: `1000L Calcium Cyanamide` + `1500L Water` → `2000L Ammonia` + `5x Calcite Dust` (`30 EU/t`, `10s`)
 - **Other Inorganic**:
   - **LCR**: `2x Hydrated Lime Dust` + `2000L Chlorine` → `1000L Calcium Hypochlorite` + `1000L Water` + `3x Calcium Chloride Dust` (`30 EU/t`, `12s`)
+  - **LCR (Acid Breakdown)**: `IC-1` + `1000L Calcium Hypochlorite` + `2000L Hydrochloric Acid` → `2000L Chlorine` + `1000L Water` + `1x Quicklime Dust` (`30 EU/t`, `8s`)
+  - **LCR (Thermal Breakdown)**: `IC-2` + `1000L Calcium Hypochlorite` → `1000L Chlorine` + `1000L Oxygen` + `1x Quicklime Dust` (`60 EU/t`, `10s`)
   - **CR**: `2x Potassium Dust` + `1000L Oxygen` → `1x Potash Dust` (`30 EU/t`, `5s`)
 
 </details>
@@ -254,7 +256,7 @@ Settings can be edited either in-game via **Mods → `gtnh_additional_crafts` �
 | `large_combustion_engine` | `defaultMaxEfficiency` | `10000` | Unboosted LCE max efficiency (`10000 = 100%`). |
 | `large_combustion_engine` | `oxygenBoostedMaxEfficiency` | `30000` | Oxygen-boosted LCE max efficiency (`300%`). |
 | `large_combustion_engine` | `dinitrogenTetroxideBoostedMaxEfficiency` | `40000` | `N2O4`-boosted LCE max efficiency (`400%`). |
-| `large_combustion_engine` | `cryonitroxBoostedMaxEfficiency` | `45000` | Cryonitrox-boosted LCE/ECE max efficiency (`450%`). |
+| `large_combustion_engine` | `cryonitroxBoostedMaxEfficiency` | `60000` | Cryonitrox-boosted LCE/ECE max efficiency (`600%`). |
 | `large_combustion_engine` | `overclockNominalOutput` | `5120` | LCE nominal EU/t in overclock mode. |
 | `large_combustion_engine` | `overclockEfficiencyNumerator` / `Denominator` | `4` / `5` | LCE overclock fuel-efficiency multiplier (`80%`). |
 | `large_combustion_engine` | `dinitrogenTetroxideConsumptionPerTick` | `1` | `N2O4` usage in `mB/t` (`20 L/s`). |
