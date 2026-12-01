@@ -6,16 +6,16 @@ import net.minecraftforge.common.config.Configuration;
 
 public class Config {
 
-    public static String greeting = "Hello World";
+    public static final String CATEGORY_BOILERS = "boilers";
+    public static final String CATEGORY_LCE = "large_combustion_engine";
+    public static final String CATEGORY_LSB = "large_semifluid_burner";
+    public static final String CATEGORY_MT = "molecular_transformer";
 
-    private static final String CATEGORY_LCE = "large_combustion_engine";
-    private static final String CATEGORY_LSB = "large_semifluid_burner";
-    private static final String CATEGORY_MT = "molecular_transformer";
-    private static final String CATEGORY_BOILERS = "boilers";
-
+    // --- Liquid Boilers ---
     public static int smallLiquidBoilerId = 31810;
     public static int largeLiquidBoilerId = 31811;
 
+    // --- Large & Extreme Combustion Engine ---
     public static int lceDefaultMaxEfficiency = 10000;
     public static int lceOxygenBoostedMaxEfficiency = 30000;
     public static int lceDinitrogenTetroxideBoostedMaxEfficiency = 40000;
@@ -26,6 +26,7 @@ public class Config {
     public static int lceDinitrogenTetroxideConsumptionPerTick = 1;
     public static int lceCryonitroxConsumptionPerTick = 2;
 
+    // --- Large Semifluid Burner ---
     public static int lsbDefaultMaxEfficiency = 10000;
     public static int lsbOxygenBoostedMaxEfficiency = 15000;
     public static int lsbBaseNominalOutput = 2048;
@@ -43,7 +44,10 @@ public class Config {
     public static int lsbPerformanceLubricantDenominator = 1;
     public static int lsbPerformanceOxygenNumerator = 2;
     public static int lsbPerformanceOxygenDenominator = 1;
+
+    // --- Industrial Molecular Transformer ---
     public static boolean mtAllowMultipleEnergyHatches = true;
+
     private static Configuration configuration;
     private static File configurationFile;
 
@@ -71,41 +75,60 @@ public class Config {
     }
 
     private static void loadValues() {
-        greeting = configuration.getString("greeting", Configuration.CATEGORY_GENERAL, greeting, "How shall I greet?");
-        lceDefaultMaxEfficiency = configuration.getInt(
+        loadBoilerConfig();
+        loadLargeCombustionEngineConfig();
+        loadLargeSemifluidBurnerConfig();
+        loadMolecularTransformerConfig();
+    }
+
+    private static void loadBoilerConfig() {
+        configuration.setCategoryComment(
+            CATEGORY_BOILERS,
+            "MetaTileEntity IDs for the custom Bronze and Steel Liquid Boilers.");
+
+        smallLiquidBoilerId = getPositiveInt(
+            CATEGORY_BOILERS,
+            "smallLiquidBoilerId",
+            smallLiquidBoilerId,
+            32767,
+            "MetaTileEntity ID for Small Liquid Boiler (Bronze).");
+        largeLiquidBoilerId = getPositiveInt(
+            CATEGORY_BOILERS,
+            "largeLiquidBoilerId",
+            largeLiquidBoilerId,
+            32767,
+            "MetaTileEntity ID for High Pressure Liquid Boiler (Steel).");
+    }
+
+    private static void loadLargeCombustionEngineConfig() {
+        configuration.setCategoryComment(
+            CATEGORY_LCE,
+            "Oxidizer boost efficiencies, consumption rates, and overclock scaling for patched LCE (and ECE Cryonitrox boost).");
+
+        lceDefaultMaxEfficiency = getPositiveInt(
+            CATEGORY_LCE,
             "defaultMaxEfficiency",
-            CATEGORY_LCE,
             lceDefaultMaxEfficiency,
-            1,
-            Integer.MAX_VALUE,
             "LCE max efficiency without boost. 10000 = 100%.");
-        lceOxygenBoostedMaxEfficiency = configuration.getInt(
+        lceOxygenBoostedMaxEfficiency = getPositiveInt(
+            CATEGORY_LCE,
             "oxygenBoostedMaxEfficiency",
-            CATEGORY_LCE,
             lceOxygenBoostedMaxEfficiency,
-            1,
-            Integer.MAX_VALUE,
             "LCE max efficiency with Oxygen boost. 30000 = 300%.");
-        lceDinitrogenTetroxideBoostedMaxEfficiency = configuration.getInt(
+        lceDinitrogenTetroxideBoostedMaxEfficiency = getPositiveInt(
+            CATEGORY_LCE,
             "dinitrogenTetroxideBoostedMaxEfficiency",
-            CATEGORY_LCE,
             lceDinitrogenTetroxideBoostedMaxEfficiency,
-            1,
-            Integer.MAX_VALUE,
             "LCE max efficiency with Dinitrogen Tetroxide boost. 40000 = 400%.");
-        lceCryonitroxBoostedMaxEfficiency = configuration.getInt(
+        lceCryonitroxBoostedMaxEfficiency = getPositiveInt(
+            CATEGORY_LCE,
             "cryonitroxBoostedMaxEfficiency",
-            CATEGORY_LCE,
             lceCryonitroxBoostedMaxEfficiency,
-            1,
-            Integer.MAX_VALUE,
-            "LCE max efficiency with Cryonitrox boost. 45000 = 450%.");
-        lceOverclockNominalOutput = configuration.getInt(
-            "overclockNominalOutput",
+            "LCE/ECE max efficiency with Cryonitrox boost. 45000 = 450%.");
+        lceOverclockNominalOutput = getPositiveInt(
             CATEGORY_LCE,
+            "overclockNominalOutput",
             lceOverclockNominalOutput,
-            1,
-            Integer.MAX_VALUE,
             "LCE nominal EU/t in overclock mode.");
         lceOverclockEfficiencyNumerator = configuration.getInt(
             "overclockEfficiencyNumerator",
@@ -114,82 +137,67 @@ public class Config {
             0,
             Integer.MAX_VALUE,
             "Overclock fuel-efficiency penalty numerator.");
-        lceOverclockEfficiencyDenominator = configuration.getInt(
+        lceOverclockEfficiencyDenominator = getPositiveInt(
+            CATEGORY_LCE,
             "overclockEfficiencyDenominator",
-            CATEGORY_LCE,
             lceOverclockEfficiencyDenominator,
-            1,
-            Integer.MAX_VALUE,
             "Overclock fuel-efficiency penalty denominator.");
-        lceDinitrogenTetroxideConsumptionPerTick = configuration.getInt(
+        lceDinitrogenTetroxideConsumptionPerTick = getPositiveInt(
+            CATEGORY_LCE,
             "dinitrogenTetroxideConsumptionPerTick",
-            CATEGORY_LCE,
             lceDinitrogenTetroxideConsumptionPerTick,
-            1,
-            Integer.MAX_VALUE,
             "Dinitrogen Tetroxide consumption in mB/t. 1 mB/t = 20 L/s.");
-        lceCryonitroxConsumptionPerTick = configuration.getInt(
-            "cryonitroxConsumptionPerTick",
+        lceCryonitroxConsumptionPerTick = getPositiveInt(
             CATEGORY_LCE,
+            "cryonitroxConsumptionPerTick",
             lceCryonitroxConsumptionPerTick,
-            1,
-            Integer.MAX_VALUE,
             "Cryonitrox consumption in mB/t. 2 mB/t = 40 L/s.");
-        lsbDefaultMaxEfficiency = configuration.getInt(
+    }
+
+    private static void loadLargeSemifluidBurnerConfig() {
+        configuration.setCategoryComment(
+            CATEGORY_LSB,
+            "Output, efficiency, gearbox tier, performance mode, and consumable settings for the patched Large Semifluid Burner.");
+
+        lsbDefaultMaxEfficiency = getPositiveInt(
+            CATEGORY_LSB,
             "defaultMaxEfficiency",
-            CATEGORY_LSB,
             lsbDefaultMaxEfficiency,
-            1,
-            Integer.MAX_VALUE,
             "LSB max efficiency without oxygen boost. 10000 = 100%.");
-        lsbOxygenBoostedMaxEfficiency = configuration.getInt(
+        lsbOxygenBoostedMaxEfficiency = getPositiveInt(
+            CATEGORY_LSB,
             "oxygenBoostedMaxEfficiency",
-            CATEGORY_LSB,
             lsbOxygenBoostedMaxEfficiency,
-            1,
-            Integer.MAX_VALUE,
             "LSB max efficiency with oxygen boost. 15000 = 150%.");
-        lsbBaseNominalOutput = configuration.getInt(
+        lsbBaseNominalOutput = getPositiveInt(
+            CATEGORY_LSB,
             "baseNominalOutput",
-            CATEGORY_LSB,
             lsbBaseNominalOutput,
-            1,
-            Integer.MAX_VALUE,
             "LSB nominal EU/t before efficiency without oxygen boost.");
-        lsbBoostedNominalOutput = configuration.getInt(
+        lsbBoostedNominalOutput = getPositiveInt(
+            CATEGORY_LSB,
             "boostedNominalOutput",
-            CATEGORY_LSB,
             lsbBoostedNominalOutput,
-            1,
-            Integer.MAX_VALUE,
             "LSB nominal EU/t before efficiency with oxygen boost.");
-        lsbTitaniumOutputNumerator = configuration.getInt(
+        lsbTitaniumOutputNumerator = getPositiveInt(
+            CATEGORY_LSB,
             "titaniumOutputNumerator",
-            CATEGORY_LSB,
             lsbTitaniumOutputNumerator,
-            1,
-            Integer.MAX_VALUE,
             "Titanium gearbox nominal-output multiplier numerator.");
-        lsbTitaniumOutputDenominator = configuration.getInt(
+        lsbTitaniumOutputDenominator = getPositiveInt(
+            CATEGORY_LSB,
             "titaniumOutputDenominator",
-            CATEGORY_LSB,
             lsbTitaniumOutputDenominator,
-            1,
-            Integer.MAX_VALUE,
             "Titanium gearbox nominal-output multiplier denominator.");
-        lsbPerformanceOutputNumerator = configuration.getInt(
+        lsbPerformanceOutputNumerator = getPositiveInt(
+            CATEGORY_LSB,
             "performanceOutputNumerator",
-            CATEGORY_LSB,
             lsbPerformanceOutputNumerator,
-            1,
-            Integer.MAX_VALUE,
             "Performance mode nominal-output multiplier numerator.");
-        lsbPerformanceOutputDenominator = configuration.getInt(
-            "performanceOutputDenominator",
+        lsbPerformanceOutputDenominator = getPositiveInt(
             CATEGORY_LSB,
+            "performanceOutputDenominator",
             lsbPerformanceOutputDenominator,
-            1,
-            Integer.MAX_VALUE,
             "Performance mode nominal-output multiplier denominator.");
         lsbPerformanceEfficiencyNumerator = configuration.getInt(
             "performanceEfficiencyNumerator",
@@ -198,82 +206,67 @@ public class Config {
             0,
             Integer.MAX_VALUE,
             "Performance mode efficiency multiplier numerator.");
-        lsbPerformanceEfficiencyDenominator = configuration.getInt(
+        lsbPerformanceEfficiencyDenominator = getPositiveInt(
+            CATEGORY_LSB,
             "performanceEfficiencyDenominator",
-            CATEGORY_LSB,
             lsbPerformanceEfficiencyDenominator,
-            1,
-            Integer.MAX_VALUE,
             "Performance mode efficiency multiplier denominator.");
-        lsbBaseLubricantPerCycle = configuration.getInt(
+        lsbBaseLubricantPerCycle = getPositiveInt(
+            CATEGORY_LSB,
             "baseLubricantPerCycle",
-            CATEGORY_LSB,
             lsbBaseLubricantPerCycle,
-            1,
-            Integer.MAX_VALUE,
             "LSB lubricant use every 72 ticks without oxygen boost.");
-        lsbBoostedLubricantPerCycle = configuration.getInt(
+        lsbBoostedLubricantPerCycle = getPositiveInt(
+            CATEGORY_LSB,
             "boostedLubricantPerCycle",
-            CATEGORY_LSB,
             lsbBoostedLubricantPerCycle,
-            1,
-            Integer.MAX_VALUE,
             "LSB lubricant use every 72 ticks with oxygen boost.");
-        lsbBaseOxygenConsumptionPerTick = configuration.getInt(
+        lsbBaseOxygenConsumptionPerTick = getPositiveInt(
+            CATEGORY_LSB,
             "baseOxygenConsumptionPerTick",
-            CATEGORY_LSB,
             lsbBaseOxygenConsumptionPerTick,
-            1,
-            Integer.MAX_VALUE,
             "LSB oxygen boost consumption in mB/t.");
-        lsbPerformanceLubricantNumerator = configuration.getInt(
+        lsbPerformanceLubricantNumerator = getPositiveInt(
+            CATEGORY_LSB,
             "performanceLubricantNumerator",
-            CATEGORY_LSB,
             lsbPerformanceLubricantNumerator,
-            1,
-            Integer.MAX_VALUE,
             "Performance mode lubricant multiplier numerator.");
-        lsbPerformanceLubricantDenominator = configuration.getInt(
+        lsbPerformanceLubricantDenominator = getPositiveInt(
+            CATEGORY_LSB,
             "performanceLubricantDenominator",
-            CATEGORY_LSB,
             lsbPerformanceLubricantDenominator,
-            1,
-            Integer.MAX_VALUE,
             "Performance mode lubricant multiplier denominator.");
-        lsbPerformanceOxygenNumerator = configuration.getInt(
+        lsbPerformanceOxygenNumerator = getPositiveInt(
+            CATEGORY_LSB,
             "performanceOxygenNumerator",
-            CATEGORY_LSB,
             lsbPerformanceOxygenNumerator,
-            1,
-            Integer.MAX_VALUE,
             "Performance mode oxygen multiplier numerator.");
-        lsbPerformanceOxygenDenominator = configuration.getInt(
-            "performanceOxygenDenominator",
+        lsbPerformanceOxygenDenominator = getPositiveInt(
             CATEGORY_LSB,
+            "performanceOxygenDenominator",
             lsbPerformanceOxygenDenominator,
-            1,
-            Integer.MAX_VALUE,
             "Performance mode oxygen multiplier denominator.");
+    }
+
+    private static void loadMolecularTransformerConfig() {
+        configuration.setCategoryComment(
+            CATEGORY_MT,
+            "Legacy compatibility option for the Industrial Molecular Transformer (native in GTNH 2.9+).");
+
         mtAllowMultipleEnergyHatches = configuration.getBoolean(
             "allowMultipleEnergyHatches",
             CATEGORY_MT,
             mtAllowMultipleEnergyHatches,
             "Allows the Industrial Molecular Transformer to accept/work with multiple energy hatches. "
                 + "Set to false to keep vanilla single-energy-hatch behavior. Requires game restart.");
-        smallLiquidBoilerId = configuration.getInt(
-            "smallLiquidBoilerId",
-            CATEGORY_BOILERS,
-            smallLiquidBoilerId,
-            1,
-            32767,
-            "MetaTileEntity ID for Small Liquid Boiler (Bronze).");
-        largeLiquidBoilerId = configuration.getInt(
-            "largeLiquidBoilerId",
-            CATEGORY_BOILERS,
-            largeLiquidBoilerId,
-            1,
-            32767,
-            "MetaTileEntity ID for High Pressure Liquid Boiler (Steel).");
+    }
+
+    private static int getPositiveInt(String category, String name, int defaultValue, String comment) {
+        return getPositiveInt(category, name, defaultValue, Integer.MAX_VALUE, comment);
+    }
+
+    private static int getPositiveInt(String category, String name, int defaultValue, int maxValue, String comment) {
+        return configuration.getInt(name, category, defaultValue, 1, maxValue, comment);
     }
 
     private static void saveIfChanged() {

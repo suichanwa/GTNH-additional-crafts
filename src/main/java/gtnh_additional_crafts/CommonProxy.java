@@ -26,8 +26,7 @@ public class CommonProxy {
         ModFluids.registerFluids();
         gtnh_additional_crafts.machine.ModMachines.registerMachines();
 
-        MyMod.logInfo(Config.greeting);
-        MyMod.logInfo("I am MyMod at version " + Tags.VERSION);
+        MyMod.logInfo("Loaded GTNH Additional Crafts version " + Tags.VERSION);
 
         DieselEngineOxidizerPatch.schedule();
         LargeSemifluidGeneratorPatch.schedule();

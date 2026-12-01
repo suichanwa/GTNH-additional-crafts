@@ -3,10 +3,10 @@
 	"modList": [{
 		"modid": "${modId}",
 		"name": "${modName}",
-		"description": "Additional GregTech recipes for GTNH",
+		"description": "Addon for GregTech: New Horizons adding liquid boilers, IV sodium battery, new fluids, machine patches, Thaumic Boots & Bottomless Pouch QoL controls, and alternative chemistry & PCB recipes.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
-		"url": "https://github.com/SinTh0r4s/MyMod",
+		"url": "https://github.com/suichanwa/GTNH-additional-crafts",
 		"updateUrl": "",
 		"authorList": ["suichanwa"],
 		"credits": "",
