@@ -87,7 +87,13 @@ public class PatchedMTEExtremeDieselEngine extends MTEExtremeCombustionEngine {
 
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("Combustion Generator, ECE")
-            .addInfo(StatCollector.translateToLocalFormatted("gt.multiblock.DieselEngine.desc1_1", lubricantAmount))
+            .addInfo(
+                "Supply High Octane Gasoline and " + lubricantAmount
+                    + " of Lubricant per hour to run; ramps up to "
+                    + TooltipHelper.effText(Config.lceOxygenBoostedMaxEfficiency / 10000.0f)
+                    + " (Liquid O\u2082) or "
+                    + TooltipHelper.effText(Config.lceCryonitroxBoostedMaxEfficiency / 10000.0f)
+                    + " (Cryonitrox) efficiency")
             .addInfo(
                 "Supply " + oxygenRate
                     + " of Liquid Oxygen or "

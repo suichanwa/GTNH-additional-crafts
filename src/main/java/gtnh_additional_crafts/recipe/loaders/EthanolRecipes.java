@@ -25,12 +25,15 @@ public final class EthanolRecipes {
     }
 
     public static void registerAcetaldehydeHydrogenationRecipe() {
-        FluidStack acetaldehyde = FluidLookup.getFirstAvailableFluid(1000, "acetaldehyde", "Acetaldehyde");
-        FluidStack hydrogen = Materials.Hydrogen.getGas(1000L);
-        if (hydrogen == null) {
-            hydrogen = Materials.Hydrogen.getFluid(1000L);
-        }
-        FluidStack ethanol = FluidLookup.getFirstAvailableFluid(1000, "ethanol", "Ethanol");
+        FluidStack acetaldehyde = FluidLookup.getMaterialFluidOrFallback(
+            Materials.Acetaldehyde,
+            1000L,
+            "acetaldehyde",
+            "Acetaldehyde",
+            "fluid.acetaldehyde");
+        FluidStack hydrogen = FluidLookup.getFluidOrGas(Materials.Hydrogen, 1000L);
+        FluidStack ethanol = FluidLookup
+            .getMaterialFluidOrFallback(Materials.Ethanol, 1000L, "ethanol", "Ethanol", "bioethanol");
         // Raney Nickel catalyst, not consumed. Also disambiguates this recipe from unrelated bare-circuit
         // recipes in the same recipe map that could otherwise be satisfied by a subset of these fluids.
         ItemStack nickelCatalyst = GTUtility.copyAmount(0, Materials.Nickel.getDust(1));

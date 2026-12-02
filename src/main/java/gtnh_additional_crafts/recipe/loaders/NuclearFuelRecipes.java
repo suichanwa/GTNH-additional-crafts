@@ -245,6 +245,10 @@ public final class NuclearFuelRecipes {
     }
 
     private static ItemStack resolveLargeTungstensteelFluidCell() {
+        ItemStack direct = ItemList.Large_Fluid_Cell_TungstenSteel.get(1L);
+        if (direct != null && direct.getItem() != null) {
+            return direct;
+        }
         ItemStack stack = ItemLookup.resolveFirstOreDictStack(
             1,
             "cellLargeTungstenSteel",

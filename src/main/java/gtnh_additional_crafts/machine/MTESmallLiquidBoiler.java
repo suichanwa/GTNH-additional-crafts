@@ -18,8 +18,8 @@ public class MTESmallLiquidBoiler extends MTEBoilerLiquidBase {
             aNameRegional,
             new String[] { "An early way to get Steam Power from Liquid Fuels", "Produces 160L of Steam per second",
                 "Causes " + GTMod.proxy.mPollutionSmallCoalBoilerPerSecond + " Pollution per second",
-                "Fuels (1000L): Creosote (160s), Biomass (120s), Oil (100s), Fish Oil (80s), Seed Oil (60s)",
-                "Consumes fuel in 100L increments (16s / 100L Creosote)" },
+                "Fuels (1000L): Creosote (96s), Biomass (72s), Oil (60s), Fish Oil (48s), Seed Oil (36s)",
+                "Consumes fuel in 100L increments (9.6s / 100L Creosote)" },
             16000,
             new ITexture[0]);
     }

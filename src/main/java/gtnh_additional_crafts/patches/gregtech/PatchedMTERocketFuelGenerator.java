@@ -15,7 +15,7 @@ import gtPlusPlus.xmod.gregtech.common.tileentities.generators.MTERocketFuelGene
 public class PatchedMTERocketFuelGenerator extends MTERocketFuelGenerator {
 
     private static final String NBT_KEY_OVERCLOCK = "OverclockMode";
-    private static final double OVERCLOCK_OUTPUT_MULTIPLIER = 2.0D;
+    private static final long OVERCLOCK_AMPERAGE_MULTIPLIER = 2L;
     private static final double OVERCLOCK_EFFICIENCY_MULTIPLIER = 0.8D;
 
     private boolean overclockMode = false;
@@ -41,17 +41,17 @@ public class PatchedMTERocketFuelGenerator extends MTERocketFuelGenerator {
             base = new String[0];
         }
         String[] extended = Arrays.copyOf(base, base.length + 1);
-        extended[base.length] = "Screwdriver right-click toggles overclock (2x output, reduced fuel efficiency).";
+        extended[base.length] = "Screwdriver right-click toggles overclock (2A output at tier voltage, 80% fuel efficiency).";
         return extended;
     }
 
     @Override
-    public long maxEUOutput() {
-        long base = super.maxEUOutput();
+    public long maxAmperesOut() {
+        long base = super.maxAmperesOut();
         if (!overclockMode) {
             return base;
         }
-        return GTUtility.safeInt((long) Math.floor(base * OVERCLOCK_OUTPUT_MULTIPLIER));
+        return Math.max(1L, base * OVERCLOCK_AMPERAGE_MULTIPLIER);
     }
 
     @Override
@@ -78,8 +78,8 @@ public class PatchedMTERocketFuelGenerator extends MTERocketFuelGenerator {
         if (player != null) {
             GTUtility.sendChatToPlayer(
                 player,
-                overclockMode ? "Overclock enabled: 2x output, reduced fuel efficiency."
-                    : "Overclock disabled: normal output and efficiency.");
+                overclockMode ? "Overclock enabled: 2A output at tier voltage, 80% fuel efficiency."
+                    : "Overclock disabled: normal 1A output and efficiency.");
         }
     }
 

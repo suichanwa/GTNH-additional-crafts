@@ -2,6 +2,7 @@ package gtnh_additional_crafts.recipe;
 
 import gtnh_additional_crafts.recipe.loaders.BioTarRecipes;
 import gtnh_additional_crafts.recipe.loaders.BiomassRecipes;
+import gtnh_additional_crafts.recipe.loaders.BoilerRecipes;
 import gtnh_additional_crafts.recipe.loaders.CircuitBoardEliteRecipes;
 import gtnh_additional_crafts.recipe.loaders.CircuitBoardEpoxyRecipes;
 import gtnh_additional_crafts.recipe.loaders.CircuitBoardFiberglassAdvancedRecipes;
@@ -9,6 +10,7 @@ import gtnh_additional_crafts.recipe.loaders.CircuitBoardFiberglassRecipes;
 import gtnh_additional_crafts.recipe.loaders.CoalGasRecipes;
 import gtnh_additional_crafts.recipe.loaders.CrimsonCultRecipes;
 import gtnh_additional_crafts.recipe.loaders.EthanolRecipes;
+import gtnh_additional_crafts.recipe.loaders.FusionPlasmaRecipes;
 import gtnh_additional_crafts.recipe.loaders.GlycerolRecipes;
 import gtnh_additional_crafts.recipe.loaders.KeroseneRecipes;
 import gtnh_additional_crafts.recipe.loaders.MiscRecipes;
@@ -28,7 +30,7 @@ public final class RecipeLoader {
 
     public static void registerRecipes() {
         MiscRecipes.register();
-        gtnh_additional_crafts.recipe.loaders.BoilerRecipes.register();
+        BoilerRecipes.register();
         NitricOxideRecipes.registerAddition();
         BiomassRecipes.register();
         GlycerolRecipes.register();
@@ -43,6 +45,7 @@ public final class RecipeLoader {
         EthanolRecipes.register();
         SolderingFuelBinderRecipes.register();
         NuclearFuelRecipes.register();
+        FusionPlasmaRecipes.register();
         CrimsonCultRecipes.register();
         RadioactiveWasteRecipes.register();
         CircuitBoardFiberglassRecipes.register();

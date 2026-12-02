@@ -111,10 +111,18 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
             applyPerformanceOutputMultiplier(applyTitaniumOutputMultiplier(Config.lsbBoostedNominalOutput)),
             applyPerformanceEfficiencyPenalty(Config.lsbOxygenBoostedMaxEfficiency));
 
+        long baseLubricantPerHour = (long) Config.lsbBaseLubricantPerCycle * (72000L / LUBRICANT_CYCLE_TICKS);
+        long boostedLubricantPerHour = (long) Config.lsbBoostedLubricantPerCycle * (72000L / LUBRICANT_CYCLE_TICKS);
+        long oxygenPerSecond = (long) Config.lsbBaseOxygenConsumptionPerTick * 20L;
+
         return new MultiblockTooltipBuilder().addMachineType(getMachineType())
             .addInfo("Engine Intake Casings must not be obstructed in front (only air blocks)")
-            .addInfo("Supply Semifluid Fuels and 2000L of Lubricant per hour to run")
-            .addInfo("Supply 80L/s Oxygen to boost output (optional)")
+            .addInfo(
+                "Supply Semifluid Fuels and " + String.format("%,d", baseLubricantPerHour)
+                    + "L/hr Lubricant ("
+                    + String.format("%,d", boostedLubricantPerHour)
+                    + "L/hr when O\u2082-boosted) to run")
+            .addInfo("Supply " + oxygenPerSecond + "L/s Oxygen to boost output (optional)")
             .addInfo(
                 "Titanium gearboxes replace steel gearboxes: up to " + String.format("%,d", titaniumBoostedOutput)
                     + "EU/t with higher fuel use")

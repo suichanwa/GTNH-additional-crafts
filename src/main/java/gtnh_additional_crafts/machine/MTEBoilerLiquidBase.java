@@ -6,19 +6,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidTankInfo;
@@ -259,15 +256,11 @@ public abstract class MTEBoilerLiquidBase extends MTEBoiler {
         if (held != null) {
             FluidStack fluid = GTUtility.getFluidForFilledItem(held, true);
             if (GTModHandler.isWater(fluid)) {
-                ItemStack returned = fillFluidTankFromItemStack(this, held);
-                if (returned != null) {
-                    applyReturnedItem(aBaseMetaTileEntity, aPlayer, held, returned);
+                if (tryFillTankFromHeldItem(aBaseMetaTileEntity, aPlayer, this, held)) {
                     return true;
                 }
             } else if (isFuelAllowed(fluid)) {
-                ItemStack returned = fillFluidTankFromItemStack(this.fuelTank, held);
-                if (returned != null) {
-                    applyReturnedItem(aBaseMetaTileEntity, aPlayer, held, returned);
+                if (tryFillTankFromHeldItem(aBaseMetaTileEntity, aPlayer, this.fuelTank, held)) {
                     return true;
                 }
             }
@@ -276,27 +269,46 @@ public abstract class MTEBoilerLiquidBase extends MTEBoiler {
         return true;
     }
 
-    private static ItemStack fillFluidTankFromItemStack(IFluidTank destinationTank, ItemStack sourceStack) {
+    private static boolean tryFillTankFromHeldItem(IGregTechTileEntity baseTile, EntityPlayer player,
+        IFluidTank destinationTank, ItemStack sourceStack) {
         if (destinationTank == null || sourceStack == null) {
-            return null;
+            return false;
         }
         FluidStack containedFluid = GTUtility.getFluidForFilledItem(sourceStack, true);
-        if (containedFluid == null || containedFluid.amount == 0) {
-            return null;
+        if (containedFluid == null || containedFluid.amount <= 0) {
+            return false;
         }
         int fillable = destinationTank.fill(containedFluid, false);
         if (fillable <= 0) {
-            return null;
+            return false;
         }
         Item item = sourceStack.getItem();
         if (item instanceof IFluidContainerItem) {
             IFluidContainerItem container = (IFluidContainerItem) item;
-            destinationTank.fill(container.drain(sourceStack, fillable, true), true);
-            return null;
+            FluidStack drained = container.drain(sourceStack, fillable, !player.capabilities.isCreativeMode);
+            if (drained != null && drained.amount > 0) {
+                destinationTank.fill(drained, true);
+                if (player instanceof EntityPlayerMP) {
+                    ((EntityPlayerMP) player).sendContainerToPlayer(player.inventoryContainer);
+                }
+                return true;
+            }
+            return false;
+        }
+        if (fillable < containedFluid.amount) {
+            return false;
         }
         ItemStack empty = GTUtility.getContainerForFilledItem(sourceStack, false);
         destinationTank.fill(containedFluid, true);
-        return empty;
+        if (empty != null) {
+            applyReturnedItem(baseTile, player, sourceStack, empty);
+        } else if (!player.capabilities.isCreativeMode) {
+            sourceStack.stackSize--;
+            if (sourceStack.stackSize <= 0) {
+                player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+            }
+        }
+        return true;
     }
 
     private static void applyReturnedItem(IGregTechTileEntity baseTile, EntityPlayer player, ItemStack equipped,

@@ -8,6 +8,7 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
+import gtPlusPlus.core.fluids.GTPPFluids;
 import gtnh_additional_crafts.MyMod;
 import gtnh_additional_crafts.fluid.ModFluids;
 import gtnh_additional_crafts.recipe.util.FluidLookup;
@@ -59,11 +60,14 @@ public final class RocketFuelRecipes {
     }
 
     public static void registerNitrogenRocketFuelUpgradeRecipe() {
-        FluidStack rp1Fuel = FluidLookup
-            .getFirstAvailableFluid(1000, "rp1fuel", "rocketfuelmixb", "RP1Fuel", "RocketFuelMixB");
+        FluidStack rp1Fuel = GTPPFluids.RP1 != null ? new FluidStack(GTPPFluids.RP1, 1000)
+            : (GTPPFluids.RP1RocketFuel != null ? new FluidStack(GTPPFluids.RP1RocketFuel, 1000)
+                : FluidLookup.getFirstAvailableFluid(1000, "rp1fuel", "rocketfuelmixb", "RP1Fuel", "RocketFuelMixB"));
         FluidStack nitrogen = Materials.Nitrogen.getGas(1000L);
         FluidStack oxygen = Materials.Oxygen.getGas(500L);
-        FluidStack upgradedRocketFuel = FluidLookup.getFirstAvailableFluid(750, "rocketfuelmixc", "RocketFuelMixC");
+        FluidStack upgradedRocketFuel = GTPPFluids.CN3H7O3RocketFuel != null
+            ? new FluidStack(GTPPFluids.CN3H7O3RocketFuel, 750)
+            : FluidLookup.getFirstAvailableFluid(750, "rocketfuelmixc", "RocketFuelMixC");
 
         MachineRecipes.largeChemicalReactor()
             .itemInputs(GTUtility.getIntegratedCircuit(22))

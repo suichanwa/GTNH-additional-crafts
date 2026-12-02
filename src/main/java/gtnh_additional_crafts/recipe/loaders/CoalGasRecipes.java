@@ -24,7 +24,11 @@ public final class CoalGasRecipes {
         FluidStack steam = FluidLookup.getFluidOrGas(Materials.Steam, 1000L);
         FluidStack hydrogen = FluidLookup.getFluidOrGas(Materials.Hydrogen, 2000L);
         FluidStack carbonDioxide = FluidLookup.getFluidOrGas(Materials.CarbonDioxide, 1000L);
-        ItemStack hematiteCatalyst = GTUtility.copyAmount(0, Materials.Hematite.getDust(1));
+        ItemStack rawHematite = Materials.BandedIron.getDust(1);
+        if (rawHematite == null || rawHematite.getItem() == null) {
+            rawHematite = Materials.Hematite.getDust(1);
+        }
+        ItemStack hematiteCatalyst = GTUtility.copyAmount(0, rawHematite);
 
         // Water-gas shift: CO (from Coal Gas) + H2O -> CO2 + H2, over Fe2O3 high-temperature shift
         // catalyst (not consumed) - real industrial route to enrich Hydrogen from Coal Gas.

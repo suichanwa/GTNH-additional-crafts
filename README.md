@@ -87,7 +87,7 @@ Two single-block liquid-fueled steam boilers with custom ModularUI2 GUIs (water/
 | Titanium + Performance + Oxygen (`160 L/s`) | `12,288` | `120%` | `14,745 EU/t` |
 
 ### GT++ Rocket Fuel Generators
-- **Screwdriver Overclock Mode**: Right-click any single-block GT++ Rocket Fuel Generator with a screwdriver to toggle **`2x` EU/t output** at **`80%` fuel efficiency**.
+- **Screwdriver Overclock Mode**: Right-click any single-block GT++ Rocket Fuel Generator with a screwdriver to toggle **`2A` output at tier voltage** (e.g., `2A EV`, `2A IV`, `2A LuV`) at **`80%` fuel efficiency**.
 - **Jet Fuel A Support**: Registers `Jet Fuel A` as a valid rocket generator fuel (`512` fuel value).
 
 ### Vacuum Freezer
@@ -224,6 +224,9 @@ Integrates with the GTNH **Thaumic Boots** fork and **Tainted Magic** to provide
   - `100L LiFBeF2ZrF4UF4` + `200L Li2BeF4` + `10L Molten Plutonium` → `80L LiFBeF2UF4FP` + `120L LiFBeF2ThF4` + `12L UF6` (`24,576` output power, `1m40s`)
 - **Naquadah Fuel Rods (Assembler, `1920 EU/t`)**: Direct crafting of Single (`4x Naquadah Dust`), Dual, and Quad Naquadah Fuel Rods using Large Tungstensteel Fluid Cells.
 - **Depleted Naquadah Rod Recycling (Thermal Centrifuge, `120 EU/t`)**: Replaces default recipes for 1x/2x/4x depleted rods with Iron Dust (`100%`) + Tiny Naquadah Dust (`5%` / `9%` / `16%`).
+- **Mk1 Fusion Reactor Power-Gen Plasmas**:
+  - `125L Oxygen + 125L Tritium` → `96L Fluorine Plasma` (`16 ticks`, `14,336 EU/t`, `140M EU` startup)
+  - `125L Chlorine + 125L Deuterium` → `80L Argon Plasma` (`16 ticks`, `16,384 EU/t`, `150M EU` startup)
 
 </details>
 

@@ -18,8 +18,8 @@ public class MTELargeLiquidBoiler extends MTEBoilerLiquidBase {
             aNameRegional,
             new String[] { "High Pressure Liquid-burning Steam Boiler", "Produces 320L of Steam per second",
                 "Causes " + GTMod.proxy.mPollutionHighPressureCoalBoilerPerSecond + " Pollution per second",
-                "Fuels (1000L): Creosote (40s), Biomass (30s), Oil (25s), Fish Oil (20s), Seed Oil (15s)",
-                "Consumes fuel in 100L increments (4x burn rate, 4s / 100L Creosote)" },
+                "Fuels (1000L): Creosote (24s), Biomass (18s), Oil (15s), Fish Oil (12s), Seed Oil (9s)",
+                "Consumes fuel in 100L increments (4x burn rate, 2.4s / 100L Creosote)" },
             32000,
             new ITexture[0]);
     }

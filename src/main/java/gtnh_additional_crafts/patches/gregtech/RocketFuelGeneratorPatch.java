@@ -2,7 +2,7 @@ package gtnh_additional_crafts.patches.gregtech;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gtPlusPlus.xmod.gregtech.common.tileentities.generators.MTERocketFuelGenerator;
 import gtnh_additional_crafts.MyMod;
 
@@ -87,11 +87,17 @@ public final class RocketFuelGeneratorPatch {
         if (metaTileEntity == null) {
             return -1;
         }
-        if (metaTileEntity instanceof MetaTileEntity) {
+        if (metaTileEntity instanceof MTETieredMachineBlock) {
+            return ((MTETieredMachineBlock) metaTileEntity).mTier;
+        }
+        Class<?> clazz = metaTileEntity.getClass();
+        while (clazz != null) {
             try {
-                java.lang.reflect.Field tierField = MetaTileEntity.class.getDeclaredField("mTier");
+                java.lang.reflect.Field tierField = clazz.getDeclaredField("mTier");
                 tierField.setAccessible(true);
                 return ((Number) tierField.get(metaTileEntity)).intValue();
+            } catch (NoSuchFieldException ignored) {
+                clazz = clazz.getSuperclass();
             } catch (ReflectiveOperationException | ClassCastException e) {
                 return -1;
             }

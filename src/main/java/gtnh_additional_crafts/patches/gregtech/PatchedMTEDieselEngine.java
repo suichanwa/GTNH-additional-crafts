@@ -79,14 +79,18 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
 
         int ocDenom = Math.max(1, Config.lceOverclockEfficiencyDenominator);
         int ocNormalEff = Math.max(0, Config.lceDefaultMaxEfficiency * Config.lceOverclockEfficiencyNumerator / ocDenom);
+        int ocOxygenEff = Math
+            .max(0, Config.lceOxygenBoostedMaxEfficiency * Config.lceOverclockEfficiencyNumerator / ocDenom);
         int ocDinitrogenEff = Math
             .max(0, Config.lceDinitrogenTetroxideBoostedMaxEfficiency * Config.lceOverclockEfficiencyNumerator / ocDenom);
         int ocCryonitroxEff = Math
             .max(0, Config.lceCryonitroxBoostedMaxEfficiency * Config.lceOverclockEfficiencyNumerator / ocDenom);
 
         long overclockNormalOutput = calculateOutput(overclockNominalOutput, ocNormalEff);
+        long overclockOxygenOutput = calculateOutput(overclockNominalOutput, ocOxygenEff);
         long overclockDinitrogenOutput = calculateOutput(overclockNominalOutput, ocDinitrogenEff);
         long overclockCryonitroxOutput = calculateOutput(overclockNominalOutput, ocCryonitroxEff);
+        String overclockMultiplierText = formatMultiplier(overclockNominalOutput, normalNominalOutput);
 
         String lubricantAmount = TooltipHelper.fluidText(1000L);
         String oxygenRate = TooltipHelper.fluidRateText(40L);
@@ -124,10 +128,14 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
                     + TooltipHelper.effText(Config.lceCryonitroxBoostedMaxEfficiency / 10000.0f)
                     + " fuel efficiency")
             .addInfo(
-                "Screwdriver right-click toggles Overclock Mode (" + TooltipHelper.speedText("2x")
-                    + " output: "
+                "Screwdriver right-click toggles Overclock Mode (" + TooltipHelper.speedText(overclockMultiplierText)
+                    + " nominal, "
+                    + TooltipHelper.effText((float) Config.lceOverclockEfficiencyNumerator / ocDenom)
+                    + " eff: "
                     + TooltipHelper.euRateText(overclockNormalOutput)
                     + " default, "
+                    + TooltipHelper.euRateText(overclockOxygenOutput)
+                    + " O\u2082, "
                     + TooltipHelper.euRateText(overclockDinitrogenOutput)
                     + " N\u2082O\u2084, "
                     + TooltipHelper.euRateText(overclockCryonitroxOutput)
@@ -138,7 +146,7 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
                     + " Dynamo Hatches")
             .addInfo(StatCollector.translateToLocal("gt.multiblock.DieselEngine.intake_warning"))
             .addPollutionAmount(getPollutionPerSecond((ItemStack) null))
-            .beginStructureBlock(8, 3, 3, false)
+            .beginStructureBlock(8, 3, 4, false)
             .addController("Front left, 2nd layer")
             .addCasing("21", "PTFE Frame Box", false)
             .addCasing("19", "Chemically Inert Machine Casing", false)
@@ -233,9 +241,10 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
         }
 
         if (player != null) {
+            String mult = formatMultiplier(Config.lceOverclockNominalOutput, super.getNominalOutput());
             GTUtility.sendChatToPlayer(
                 player,
-                overclockMode ? "Overclock mode enabled: 2x nominal output, lower fuel efficiency."
+                overclockMode ? "Overclock mode enabled: " + mult + " nominal output, lower fuel efficiency."
                     : "Overclock mode disabled: normal output and efficiency.");
         }
     }
@@ -327,5 +336,17 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
 
     private static long calculateOutput(int nominalOutput, int maxEfficiency) {
         return (long) nominalOutput * maxEfficiency / 10000L;
+    }
+
+    private static String formatMultiplier(int numerator, int denominator) {
+        if (denominator <= 0) {
+            return "1x";
+        }
+        double ratio = (double) numerator / (double) denominator;
+        if (Math.abs(ratio - Math.rint(ratio)) < 0.005) {
+            return String.format("%dx", Math.round(ratio));
+        }
+        return String.format("%.2fx", ratio)
+            .replaceAll("0+x$", "x");
     }
 }

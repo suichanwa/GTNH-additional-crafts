@@ -97,20 +97,26 @@ public class PatchedMTESOFuelCellMK1 extends MTESOFuelCellMK1 {
                         && hasFluid(heliumPerSecond)
                         && hasFluid(oxygenReducedPerSecond);
 
-                    FluidStack fuelToConsume = liquid.copy();
-                    fuelToConsume.amount = canUseHeliumBoost ? boostedFuelPerSecond : baseFuelPerSecond;
-                    if (!super.depleteInput(fuelToConsume)) {
+                    FluidStack oxygenToConsume = canUseHeliumBoost ? oxygenReducedPerSecond : oxygenNormalPerSecond;
+                    if (oxygenToConsume == null || !hasFluid(oxygenToConsume)) {
                         continue;
                     }
 
+                    FluidStack fuelToConsume = liquid.copy();
+                    fuelToConsume.amount = canUseHeliumBoost ? boostedFuelPerSecond : baseFuelPerSecond;
+                    if (!hasFluid(fuelToConsume)) {
+                        continue;
+                    }
+
+                    if (!super.depleteInput(oxygenToConsume)) {
+                        continue;
+                    }
                     if (canUseHeliumBoost && !super.depleteInput(heliumPerSecond)) {
                         super.mEUt = 0;
                         super.mEfficiency = 0;
                         return CheckRecipeResultRegistry.NO_FUEL_FOUND;
                     }
-
-                    FluidStack oxygenToConsume = canUseHeliumBoost ? oxygenReducedPerSecond : oxygenNormalPerSecond;
-                    if (oxygenToConsume == null || !super.depleteInput(oxygenToConsume)) {
+                    if (!super.depleteInput(fuelToConsume)) {
                         super.mEUt = 0;
                         super.mEfficiency = 0;
                         return CheckRecipeResultRegistry.NO_FUEL_FOUND;

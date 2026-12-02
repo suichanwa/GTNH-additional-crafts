@@ -21,11 +21,11 @@ import codechicken.nei.api.API;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
-import gtnh_additional_crafts.MyMod;
 import gtnh_additional_crafts.machine.MTEBoilerLiquidBase;
 import gtnh_additional_crafts.machine.ModMachines;
 import gtnh_additional_crafts.recipe.util.FluidLookup;
@@ -118,11 +118,12 @@ public class NEILiquidBoilerHandler extends TemplateRecipeHandler {
 
     private void loadAllRecipes() {
         this.allRecipes.clear();
-        addRecipeIfValid(Materials.Creosote, 160, 40, "creosote", "creosoteoil");
-        addRecipeIfValid(Materials.Biomass, 120, 30, "biomass");
-        addRecipeIfValid(Materials.Oil, 100, 25, "oil", "crudeoil", "lightoil");
-        addRecipeIfValid(Materials.FishOil, 80, 20, "fishoil", "fish.oil");
-        addRecipeIfValid(Materials.SeedOil, 60, 15, "seedoil", "seed.oil");
+        // Exact GT MTEBoiler burn durations: Small = energy * 0.6s, Steel = energy * 0.15s
+        addRecipeIfValid(Materials.Creosote, 96, 24, "creosote", "creosoteoil");
+        addRecipeIfValid(Materials.Biomass, 72, 18, "biomass");
+        addRecipeIfValid(Materials.Oil, 60, 15, "oil", "crudeoil", "lightoil");
+        addRecipeIfValid(Materials.FishOil, 48, 12, "fishoil", "fish.oil");
+        addRecipeIfValid(Materials.SeedOil, 36, 9, "seedoil", "seed.oil");
     }
 
     private void addRecipeIfValid(Materials mat, int bronzeTime, int steelTime, String... fallbacks) {
@@ -182,7 +183,7 @@ public class NEILiquidBoilerHandler extends TemplateRecipeHandler {
 
     @Override
     public void loadCraftingRecipes(String outputId, Object... results) {
-        if ("liquid_boiler_fuels".equals(outputId) || "crafting".equals(outputId)) {
+        if ("liquid_boiler_fuels".equals(outputId)) {
             this.arecipes.addAll(this.allRecipes);
         } else {
             super.loadCraftingRecipes(outputId, results);
@@ -278,7 +279,7 @@ public class NEILiquidBoilerHandler extends TemplateRecipeHandler {
         y += 10;
         GuiDraw.drawString(
             " Small: " + EnumChatFormatting.GOLD + rec.burnTimeBronze + "s"
-                + EnumChatFormatting.DARK_GRAY + " (" + (rec.burnTimeBronze / 10) + "s / 100L)",
+                + EnumChatFormatting.DARK_GRAY + " (" + formatPer100L(rec.burnTimeBronze) + " / 100L)",
             13,
             y,
             0x202020,
@@ -286,7 +287,7 @@ public class NEILiquidBoilerHandler extends TemplateRecipeHandler {
         y += 10;
         GuiDraw.drawString(
             " Steel: " + EnumChatFormatting.BLUE + rec.burnTimeSteel + "s"
-                + EnumChatFormatting.DARK_GRAY + " (" + (rec.burnTimeSteel / 10) + "s / 100L)",
+                + EnumChatFormatting.DARK_GRAY + " (" + formatPer100L(rec.burnTimeSteel) + " / 100L)",
             13,
             y,
             0x202020,
@@ -301,11 +302,20 @@ public class NEILiquidBoilerHandler extends TemplateRecipeHandler {
             false);
         y += 10;
         GuiDraw.drawString(
-            "Pollution: " + EnumChatFormatting.GOLD + "20" + EnumChatFormatting.DARK_GRAY + " | "
-                + EnumChatFormatting.BLUE + "30" + EnumChatFormatting.DARK_GRAY + " /s",
+            "Pollution: " + EnumChatFormatting.GOLD + GTMod.proxy.mPollutionSmallCoalBoilerPerSecond
+                + EnumChatFormatting.DARK_GRAY + " | "
+                + EnumChatFormatting.BLUE + GTMod.proxy.mPollutionHighPressureCoalBoilerPerSecond
+                + EnumChatFormatting.DARK_GRAY + " /s",
             11,
             y,
             0x202020,
             false);
+    }
+
+    private static String formatPer100L(int secondsPer1000L) {
+        if (secondsPer1000L % 10 == 0) {
+            return (secondsPer1000L / 10) + "s";
+        }
+        return (secondsPer1000L / 10) + "." + (secondsPer1000L % 10) + "s";
     }
 }
