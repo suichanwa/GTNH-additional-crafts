@@ -227,6 +227,12 @@ Integrates with the GTNH **Thaumic Boots** fork and **Tainted Magic** to provide
 - **Mk1 Fusion Reactor Power-Gen Plasmas**:
   - `125L Oxygen + 125L Tritium` → `96L Fluorine Plasma` (`16 ticks`, `14,336 EU/t`, `140M EU` startup)
   - `125L Chlorine + 125L Deuterium` → `80L Argon Plasma` (`16 ticks`, `16,384 EU/t`, `150M EU` startup)
+- **Mk1+–Mk3 Fusion Reactor Bottleneck Alternatives** *(slower / higher EU/t tradeoff to bypass Beryllium+Deuterium, Tritium, He-3, Arsenic, or Iridium)*:
+  - `16L Molten Boron + 250L Helium` → `125L Nitrogen Plasma` (`24 ticks`, `24,576 EU/t`, `200M EU` startup, Mk1+)
+  - `72L Molten Nickel + 250L Helium` → `72L Zinc Plasma` (`24 ticks`, `57,344 EU/t`, `220M EU` startup, Mk2)
+  - `144L Molten Niobium + 500L Fluorine` → `288L Tin Plasma` (`28 ticks`, `61,440 EU/t`, `300M EU` startup, Mk2)
+  - `144L Molten Molybdenum + 144L Molten Boron` → `144L Silver Plasma` (`24 ticks`, `61,440 EU/t`, `380M EU` startup, Mk2+)
+  - `144L Molten Gold + 500L Nitrogen` → `144L Radon Plasma` (`48 ticks`, `122,880 EU/t`, `520M EU` startup, Mk3)
 
 </details>
 
