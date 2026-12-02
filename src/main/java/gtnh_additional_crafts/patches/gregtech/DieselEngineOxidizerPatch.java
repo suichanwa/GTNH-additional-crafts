@@ -25,7 +25,6 @@ public final class DieselEngineOxidizerPatch {
         }
 
         GregTechAPI.sAfterGTLoad.add(DieselEngineOxidizerPatch::apply);
-        MyMod.logInfo("Scheduled LCE oxidizer patch for GT after-load phase.");
     }
 
     private static void apply() {

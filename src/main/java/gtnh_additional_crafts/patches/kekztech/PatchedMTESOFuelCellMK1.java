@@ -3,8 +3,10 @@ package gtnh_additional_crafts.patches.kekztech;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -60,16 +62,16 @@ public class PatchedMTESOFuelCellMK1 extends MTESOFuelCellMK1 {
                     + FUEL_REDUCTION_PERCENT
                     + "%")
             .beginStructureBlock(3, 3, 5, false)
-            .addController("Front center")
-            .addCasingInfoMin("Clean Stainless Steel Casing", 12, false)
-            .addOtherStructurePart("YSZ Ceramic Electrolyte Unit", "3x, Center 1x1x3")
-            .addOtherStructurePart("Reinforced Glass", "6x, touching the electrolyte units on the horizontal sides")
-            .addDynamoHatch("Back center", 2)
-            .addMaintenanceHatch("Any casing", 1)
-            .addInputHatch("Fuel, any casing", 1)
-            .addInputHatch("Oxygen, any casing", 1)
-            .addInputHatch("Optional Helium, any casing", 1)
-            .addOutputHatch("Steam, any casing", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
+            .addCasing("12-31", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), false)
+            .addCasing("6", Casings.ReinforcedGlass.getLocalizedName(), false)
+            .addCasing("3", StatCollector.translateToLocal("kekztech.multiblock.SOFuelCellMK1.electrolyte_unit"), false)
+            .addDynamoHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.back_center_casing"), 2)
+            .addMaintenanceHatch("1", "Any casing", 1)
+            .addInputHatch("1+", "Fuel, Oxygen, and optional Helium, any casing", 1)
+            .addOutputHatch("1+", "Steam, any casing", 1)
+            .addStructureInfo("")
+            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
         return tt;
     }

@@ -14,6 +14,7 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -145,14 +146,16 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
                     + "EU/t on steel gearboxes")
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 4, false)
-            .addController("Front Center")
-            .addCasingInfoMin("Stable Titanium Machine Casing", MINIMUM_CASINGS, false)
-            .addCasingInfoMin("Steel or Titanium Gear Box Machine Casing", REQUIRED_GEARBOXES, false)
-            .addCasingInfoMin("Engine Intake Machine Casing", 8, false)
-            .addInputHatch("Any Casing", 1)
-            .addMaintenanceHatch("Any Casing", 1)
-            .addMufflerHatch("Any Casing", 1)
-            .addDynamoHatch("Back Center", 2)
+            .addController("Front center, 2nd layer")
+            .addCasing(MINIMUM_CASINGS + "-21", "Stable Titanium Machine Casing", false)
+            .addCasing("8", "Engine Intake Casing", false)
+            .addCasing(String.valueOf(REQUIRED_GEARBOXES), "Steel or Titanium Gear Box Casing", false)
+            .addDynamoHatch("1", "Back center casing (standard or 16A)", 2)
+            .addMaintenanceHatch("1", "Any machine casing", 1)
+            .addMufflerHatch("1", "Any machine casing", 1)
+            .addInputHatch("1+", "Any machine casing", 1)
+            .addStructureInfo("")
+            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
     }
 
