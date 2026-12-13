@@ -32,6 +32,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.recipe.maps.FuelBackend;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -225,10 +226,10 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
             return;
         }
         titaniumGearboxInstalled = titaniumGearboxCount == REQUIRED_GEARBOXES && steelGearboxCount == 0;
-        if (casingCount < MINIMUM_CASINGS || !hasValidGearboxConfiguration()) {
-            return;
-        }
         checkCasingMin(aErrorList, casingCount, MINIMUM_CASINGS);
+        if (!hasValidGearboxConfiguration()) {
+            aErrorList.add(StructureErrors.of("gtnh_additional_crafts.structure_error.mixed_gearboxes"));
+        }
         checkHasMaintenanceHatch(aErrorList);
         checkHasMufflerHatch(aErrorList);
         checkHasInputHatch(aErrorList);

@@ -15,3 +15,4 @@ key.gtnh_additional_crafts.open_tb_config=Open Thaumic Boots Controls
 key.gtnh_additional_crafts.open_bottomless_pouch=Open Bottomless Pouch
 gtnh_additional_crafts.small_liquid_boiler=Small Liquid Boiler
 gtnh_additional_crafts.large_liquid_boiler=High Pressure Liquid Boiler
+gtnh_additional_crafts.structure_error.mixed_gearboxes=Gearbox casings must be all Steel or all Titanium

@@ -146,7 +146,7 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
                     + " Dynamo Hatches")
             .addInfo(StatCollector.translateToLocal("gt.multiblock.DieselEngine.intake_warning"))
             .addPollutionAmount(getPollutionPerSecond((ItemStack) null))
-            .beginStructureBlock(8, 3, 4, false)
+            .beginStructureBlock(8, 3, 3, false)
             .addController("Front left, 2nd layer")
             .addCasing("21", "PTFE Frame Box", false)
             .addCasing("19", "Chemically Inert Machine Casing", false)
@@ -297,9 +297,7 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
         return StructureDefinition.<MTELargeCombustionEngine>builder()
             .addShape(
                 "main",
-                new String[][] {
-                    { "    ----", "    ----", "        " },
-                    { "EBECCCCE", "E~ECCCCE", "EDEDDDDE" },
+                new String[][] { { "   ---- ", "   ---- ", "        " }, { "EBECCCCE", "E~ECCCCE", "EDEDDDDE" },
                     { "EBEFFFFE", "DBBAAAAG", "DDDDDDDD" },
                     { "EBEBBBBE", "EBEFFFFE", "EDEDDDDE" }
                 })
