@@ -1,0 +1,21 @@
+{
+	"modListVersion": 2,
+	"modList": [{
+		"modid": "gtnh_additional_crafts",
+		"name": "gtnh_additional_crafts",
+		"description": "Addon for GregTech: New Horizons adding liquid boilers, IV sodium battery, new fluids, machine patches, Thaumic Boots & Bottomless Pouch QoL controls, and alternative chemistry & PCB recipes.",
+		"version": "2.9.0-master.7+e3191f2752",
+		"mcversion": "1.7.10",
+		"url": "https://github.com/suichanwa/GTNH-additional-crafts",
+		"updateUrl": "",
+		"authorList": ["suichanwa"],
+		"credits": "",
+		"logoFile": "",
+		"screenshots": [],
+		"parent": "",
+		"requiredMods": [],
+		"dependencies": [],
+		"dependants": [],
+		"useDependencyInformation": false
+	}]
+}

@@ -265,12 +265,8 @@ public class PatchedMTEDieselEngine extends MTELargeCombustionEngine {
         if (fluidStack == null) {
             return false;
         }
-        Materials booster = getBooster();
-        if (booster == null) {
-            return false;
-        }
-        FluidStack boosterGas = booster.getGas(Math.max(1, fluidStack.amount));
-        return boosterGas != null && fluidStack.isFluidEqual(boosterGas);
+        FluidStack booster = getBooster(Math.max(1, fluidStack.amount));
+        return booster != null && fluidStack.isFluidEqual(booster);
     }
 
     private boolean depleteCryonitroxForBoost(int boosterRequestedPerTick) {

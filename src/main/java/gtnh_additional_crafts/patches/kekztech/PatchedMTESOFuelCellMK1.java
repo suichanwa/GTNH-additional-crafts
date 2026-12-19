@@ -16,7 +16,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import kekztech.common.tileentities.MTESOFuelCellMK1;
+import gregtech.common.tileentities.machines.multi.MTESOFuelCellMK1;
 
 public class PatchedMTESOFuelCellMK1 extends MTESOFuelCellMK1 {
 

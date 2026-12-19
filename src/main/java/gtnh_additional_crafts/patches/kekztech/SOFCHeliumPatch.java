@@ -3,11 +3,12 @@ package gtnh_additional_crafts.patches.kekztech;
 import gregtech.api.GregTechAPI;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gtnh_additional_crafts.MyMod;
-import kekztech.common.tileentities.MTESOFuelCellMK1;
+
+import java.lang.reflect.InvocationTargetException;
 
 public final class SOFCHeliumPatch {
 
-    private static final int SOFC_MK1_META_TILE_ID = 13101;
+    private static final int SOFC_MK1_META_TILE_ID = 13107;
 
     private static boolean patchScheduled = false;
     private static boolean patchApplied = false;
@@ -34,8 +35,16 @@ public final class SOFCHeliumPatch {
             return;
         }
 
+        Class<?> mk1Class;
+        try {
+            mk1Class = Class.forName("gregtech.common.tileentities.machines.multi.MTESOFuelCellMK1");
+        } catch (Throwable e) {
+            MyMod.logInfo("Skipped SOFC MK1 helium patch: MTESOFuelCellMK1 class not found.");
+            return;
+        }
+
         IMetaTileEntity existing = GregTechAPI.METATILEENTITIES[SOFC_MK1_META_TILE_ID];
-        if (!(existing instanceof MTESOFuelCellMK1)) {
+        if (!mk1Class.isInstance(existing)) {
             MyMod.logInfo(
                 "Skipped SOFC MK1 helium patch: MetaTileEntity " + SOFC_MK1_META_TILE_ID + " is not MTESOFuelCellMK1.");
             return;
@@ -46,12 +55,23 @@ public final class SOFCHeliumPatch {
 
         GregTechAPI.METATILEENTITIES[SOFC_MK1_META_TILE_ID] = null;
         try {
-            new PatchedMTESOFuelCellMK1(SOFC_MK1_META_TILE_ID, metaName, localName);
+            Class<?> patchClass = Class
+                .forName("gtnh_additional_crafts.patches.kekztech.PatchedMTESOFuelCellMK1");
+            patchClass
+                .getConstructor(int.class, String.class, String.class)
+                .newInstance(SOFC_MK1_META_TILE_ID, metaName, localName);
             patchApplied = true;
             MyMod.logInfo("Applied SOFC MK1 helium patch to MetaTileEntity " + SOFC_MK1_META_TILE_ID + ".");
-        } catch (RuntimeException e) {
+        } catch (RuntimeException
+                 | InstantiationException
+                 | IllegalAccessException
+                 | InvocationTargetException
+                 | NoSuchMethodException
+                 | ClassNotFoundException
+                 | NoClassDefFoundError e) {
             GregTechAPI.METATILEENTITIES[SOFC_MK1_META_TILE_ID] = existing;
-            throw e;
+            MyMod.logInfo(
+                "Skipped SOFC MK1 helium patch: patch class could not be loaded (incompatible gregtech version).");
         }
     }
 }

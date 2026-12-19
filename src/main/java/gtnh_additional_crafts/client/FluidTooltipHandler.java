@@ -2,14 +2,11 @@ package gtnh_additional_crafts.client;
 
 import java.util.List;
 
-import net.minecraft.block.Block;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidContainerRegistry;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidContainerItem;
 
@@ -71,13 +68,6 @@ public class FluidTooltipHandler {
         FluidStack registered = FluidContainerRegistry.getFluidForFilledItem(stack);
         if (registered != null && registered.getFluid() != null) {
             return registered.getFluid();
-        }
-
-        if (item instanceof ItemBlock) {
-            Block block = ((ItemBlock) item).field_150939_a;
-            if (block != null) {
-                return FluidRegistry.lookupFluidForBlock(block);
-            }
         }
 
         return null;

@@ -1,19 +1,18 @@
 package gtnh_additional_crafts.patches.gregtech;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -21,10 +20,12 @@ import net.minecraftforge.fluids.FluidStack;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -36,26 +37,30 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTELargeSemifluidGenerator;
 import gtnh_additional_crafts.Config;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerator {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final String STRUCTURE_PIECE_GT_PP = "gtpp.multimachine.semifluidgenerator";
-    private static final byte TITANIUM_GEARBOX_META = 4;
     private static final int MINIMUM_CASINGS = 16;
     private static final int REQUIRED_GEARBOXES = 2;
     private static final int LUBRICANT_CYCLE_TICKS = 72;
     private static final String NBT_KEY_PERFORMANCE_MODE = "PerformanceMode";
-
-    private static final List<Class<? extends IMetaTileEntity>> DYNAMO_HATCH_TYPES = Arrays
-        .<Class<? extends IMetaTileEntity>>asList(MTEHatchDynamo.class, MTEHatchDynamoMulti.class);
+    private static final String NBT_KEY_BOOST = "boostEu";
+    private static final String NBT_KEY_FUEL_CONSUMPTION = "fuelConsumption";
+    private static final String NBT_KEY_FUEL_VALUE = "fuelValue";
+    private static final String NBT_KEY_FUEL_REMAINING = "fuelRemaining";
 
     private static final IStructureDefinition<MTELargeSemifluidGenerator> CUSTOM_STRUCTURE_DEFINITION = createStructureDefinition();
 
+    private boolean boostEu = false;
+    private int fuelConsumption = 0;
+    private int fuelValue = 0;
+    private long fuelRemaining = 0;
     private int casingCount = 0;
     private int steelGearboxCount = 0;
     private int titaniumGearboxCount = 0;
@@ -117,7 +122,8 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
         long boostedLubricantPerHour = (long) Config.lsbBoostedLubricantPerCycle * (72000L / LUBRICANT_CYCLE_TICKS);
         long oxygenPerSecond = (long) Config.lsbBaseOxygenConsumptionPerTick * 20L;
 
-        return new MultiblockTooltipBuilder().addMachineType(getMachineType())
+        return new MultiblockTooltipBuilder()
+            .addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.semifluid_generator"))
             .addInfo("Engine Intake Casings must not be obstructed in front (only air blocks)")
             .addInfo(
                 "Supply Semifluid Fuels and " + String.format("%,d", baseLubricantPerHour)
@@ -248,10 +254,11 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
 
         if (metaTileEntity instanceof MTEHatchDynamoMulti) {
             MTEHatchDynamoMulti multiAmpDynamo = (MTEHatchDynamoMulti) metaTileEntity;
-            multiAmpDynamo.updateTexture(casingTextureIndex);
-            multiAmpDynamo.updateCraftingIcon(getMachineCraftingIcon());
-            addToMachineList(tileEntity, casingTextureIndex);
-            return multiAmpDynamoHatches.add(multiAmpDynamo);
+            if (!super.addExoticDynamoToMachineList(tileEntity, casingTextureIndex)) {
+                return false;
+            }
+            multiAmpDynamoHatches.add(multiAmpDynamo);
+            return true;
         }
 
         return super.addDynamoToMachineList(tileEntity, casingTextureIndex);
@@ -262,14 +269,15 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
         if (euToOutput <= 0L) {
             return true;
         }
-        if (mDynamoHatches.isEmpty() && multiAmpDynamoHatches.isEmpty()) {
+        if (mDynamoHatches.isEmpty() && mExoticDynamoHatches.isEmpty()) {
             return false;
         }
         return addEnergyOutputToAllDynamos(euToOutput, true);
     }
 
     @Override
-    public void onModeChangeByScrewdriver(ForgeDirection side, EntityPlayer player, float x, float y, float z) {
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
+        ItemStack tool) {
         IGregTechTileEntity baseMetaTileEntity = getBaseMetaTileEntity();
         if (baseMetaTileEntity != null && baseMetaTileEntity.isClientSide()) {
             return;
@@ -292,12 +300,20 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
     public void saveNBTData(NBTTagCompound nbt) {
         super.saveNBTData(nbt);
         nbt.setBoolean(NBT_KEY_PERFORMANCE_MODE, performanceMode);
+        nbt.setBoolean(NBT_KEY_BOOST, boostEu);
+        nbt.setInteger(NBT_KEY_FUEL_CONSUMPTION, fuelConsumption);
+        nbt.setInteger(NBT_KEY_FUEL_VALUE, fuelValue);
+        nbt.setLong(NBT_KEY_FUEL_REMAINING, fuelRemaining);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound nbt) {
         super.loadNBTData(nbt);
         performanceMode = nbt.getBoolean(NBT_KEY_PERFORMANCE_MODE);
+        boostEu = nbt.getBoolean(NBT_KEY_BOOST);
+        fuelConsumption = nbt.getInteger(NBT_KEY_FUEL_CONSUMPTION);
+        fuelValue = nbt.getInteger(NBT_KEY_FUEL_VALUE);
+        fuelRemaining = nbt.getLong(NBT_KEY_FUEL_REMAINING);
     }
 
     @Override
@@ -307,10 +323,10 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
     }
 
     @Override
-    public void getExtraInfoData(List<String> list) {
+    public void getExtraInfoData(List<IChatComponent> list) {
         super.getExtraInfoData(list);
-        list.add("Gearbox Mode: " + (titaniumGearboxInstalled ? "Titanium" : "Steel"));
-        list.add("Performance Mode: " + (performanceMode ? "Enabled" : "Disabled"));
+        list.add(new ChatComponentText("Gearbox Mode: " + (titaniumGearboxInstalled ? "Titanium" : "Steel")));
+        list.add(new ChatComponentText("Performance Mode: " + (performanceMode ? "Enabled" : "Disabled")));
     }
 
     private void incrementCasingCount() {
@@ -332,8 +348,7 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
         titaniumGearboxInstalled = false;
         multiAmpDynamoHatches.clear();
         mDynamoHatches.clear();
-        mTecTechDynamoHatches.clear();
-        mAllDynamoHatches.clear();
+        mExoticDynamoHatches.clear();
     }
 
     private boolean hasValidGearboxConfiguration() {
@@ -463,7 +478,7 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
                     dynamoHatch.maxEUOutput(),
                     Math.max(0L, dynamoHatch.maxAmperesOut())));
         }
-        for (MTEHatchDynamoMulti dynamoHatch : GTUtility.validMTEList(multiAmpDynamoHatches)) {
+        for (MTEHatch dynamoHatch : GTUtility.validMTEList(mExoticDynamoHatches)) {
             sinks.add(
                 new DynamoSink(
                     dynamoHatch.getBaseMetaTileEntity(),
@@ -534,32 +549,28 @@ public class PatchedMTELargeSemifluidGenerator extends MTELargeSemifluidGenerato
                         { "III", "CCC", "CCC", "CCC" } }))
             .addElement(
                 'C',
-                lazy(
-                    mte -> buildHatchAdder(MTELargeSemifluidGenerator.class)
-                        .atLeast(HatchElement.Muffler, HatchElement.InputHatch, HatchElement.Maintenance)
-                        .casingIndex(mte.getCasingTextureIndex())
-                        .hint(1)
-                        .buildAndChain(
-                            onElementPass(
-                                machine -> ((PatchedMTELargeSemifluidGenerator) machine).incrementCasingCount(),
-                                ofBlock(mte.getCasingBlock(), mte.getCasingMeta())))))
+                buildHatchAdder(MTELargeSemifluidGenerator.class)
+                    .atLeast(HatchElement.Muffler, HatchElement.InputHatch, HatchElement.Maintenance)
+                    .casingIndex(Casings.StableTitaniumMachineCasing.textureId)
+                    .hint(1)
+                    .buildAndChain(
+                        onElementPass(
+                            machine -> ((PatchedMTELargeSemifluidGenerator) machine).incrementCasingCount(),
+                            Casings.StableTitaniumMachineCasing.asElement())))
             .addElement(
                 'G',
-                lazy(
-                    mte -> ofChain(
-                        onElementPass(
-                            machine -> ((PatchedMTELargeSemifluidGenerator) machine).recordSteelGearbox(),
-                            ofBlock(mte.getGearboxBlock(), mte.getGearboxMeta())),
-                        onElementPass(
-                            machine -> ((PatchedMTELargeSemifluidGenerator) machine).recordTitaniumGearbox(),
-                            ofBlock(mte.getGearboxBlock(), TITANIUM_GEARBOX_META)))))
-            .addElement('I', lazy(mte -> ofBlock(mte.getIntakeBlock(), mte.getIntakeMeta())))
+                ofChain(
+                    onElementPass(
+                        machine -> ((PatchedMTELargeSemifluidGenerator) machine).recordSteelGearbox(),
+                        Casings.SteelGearBoxCasing.asElement()),
+                    onElementPass(
+                        machine -> ((PatchedMTELargeSemifluidGenerator) machine).recordTitaniumGearbox(),
+                        Casings.TitaniumGearBoxCasing.asElement())))
+            .addElement('I', Casings.EngineIntakeCasing.asElement())
             .addElement(
                 'M',
-                lazy(
-                    mte -> HatchElement.Dynamo.withMteClasses(DYNAMO_HATCH_TYPES)
-                        .or(GTPPMultiBlockBase.GTPPHatchElement.TTDynamo)
-                        .newAny(mte.getCasingTextureIndex(), 2)))
+                HatchElement.Dynamo.or(HatchElement.ExoticDynamo)
+                    .newAny(Casings.StableTitaniumMachineCasing.textureId, 2))
             .build();
     }
 }

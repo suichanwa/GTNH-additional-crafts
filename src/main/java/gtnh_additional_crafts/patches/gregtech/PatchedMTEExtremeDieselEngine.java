@@ -141,18 +141,8 @@ public class PatchedMTEExtremeDieselEngine extends MTEExtremeCombustionEngine {
         if (fluidStack == null) {
             return false;
         }
-        Materials booster = getBooster();
-        if (booster != null) {
-            FluidStack boosterGas = booster.getGas(Math.max(1, fluidStack.amount));
-            if (boosterGas != null && fluidStack.isFluidEqual(boosterGas)) {
-                return true;
-            }
-            FluidStack boosterFluid = booster.getFluid(Math.max(1, fluidStack.amount));
-            if (boosterFluid != null && fluidStack.isFluidEqual(boosterFluid)) {
-                return true;
-            }
-        }
-        return false;
+        FluidStack booster = getBooster(Math.max(1, fluidStack.amount));
+        return booster != null && fluidStack.isFluidEqual(booster);
     }
 
     private boolean depleteCryonitroxForBoost(int boosterRequestedPerTick) {
